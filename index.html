@@ -63,7 +63,7 @@ $("form").onsubmit=e=>{
 };
 $("mail").oninput=()=>{shown=false;$("msg").textContent="Your result will appear here.";$("who").textContent="";$("who").hidden=$("btn").hidden=true};
 // Paste your Google Apps Script web app URL (ends in /exec) here
-const LOG_URL="https://script.google.com/a/macros/rvei.edu.in/s/AKfycbwTSXdmFyUgmTVVIlEkhZAn9ExLHTtFpi5L-UKryScbFi_kIncG-0H-qndzsZ1lLdSKvQ/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycbznD2VeeRKt3U09O0i1tR4uNB0DJMa0yJQCWkM0oKRxLmmTP7jW5PkawqbBrhrTasjGAQ/exec";
 $("btn").onclick=()=>{
   shown=!shown;draw();
   if(shown) fetch(LOG_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({giver:me,receiver:$("who").textContent})}).catch(()=>{});
