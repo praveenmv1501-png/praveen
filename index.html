@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 </style>
 <main>
 <h1>Secret Santa</h1>
-<p>Enter your email ID to find who you're buying a gift for. Please use only your own.</p>
+<p>Enter your email ID to find who you're buying a gift for. Please use only your own. Your result is recorded for the organiser.</p>
 <form id="form" novalidate><input id="mail" type="email" placeholder="you@example.com" aria-label="Your email ID" autocomplete="email"><button>Find</button></form>
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 </main>
@@ -62,5 +62,10 @@ $("form").onsubmit=e=>{
   me=PLAYERS[key];draw();
 };
 $("mail").oninput=()=>{shown=false;$("msg").textContent="Your result will appear here.";$("who").textContent="";$("who").hidden=$("btn").hidden=true};
-$("btn").onclick=()=>{shown=!shown;draw()};
+// Paste your Google Apps Script web app URL (ends in /exec) here
+const LOG_URL="PASTE_YOUR_EXEC_URL_HERE";
+$("btn").onclick=()=>{
+  shown=!shown;draw();
+  if(shown) fetch(LOG_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({giver:me,receiver:$("who").textContent})}).catch(()=>{});
+};
 </script>
