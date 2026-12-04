@@ -5,12 +5,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600&display=swap">
 <style>
-/* Layout: one narrow column; name tags, then a gift-tag reveal */
 :root{--bg:#eef4f1;--card:#fff;--fg:#14332a;--muted:#50685f;--accent:#b3203a;--on:#fff;--line:#c5d6ce}
-body{margin:0;min-height:100vh;background:#0b1d3a;color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif} 
-/* Christmas background: inline SVG, no external image needed */
+body{margin:0;min-height:100vh;background:#0b1d3a;color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0b1d3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23081630'/%3E%3Cstop offset='1' stop-color='%232b5278'/%3E%3C/linearGradient%3E%3Cg id='t'%3E%3Crect x='-8' y='-20' width='16' height='25' fill='%235a3a22'/%3E%3Cpath d='M0-190L45-120H22L65-70H35L80-15H-80L-35-70H-65L-22-120H-45Z' fill='%23175c3f'/%3E%3Cg fill='%23ffd35c'%3E%3Ccircle cx='-15' cy='-130' r='5'/%3E%3Ccircle cx='25' cy='-85' r='5'/%3E%3Ccircle cx='-35' cy='-35' r='5'/%3E%3C/g%3E%3Cg fill='%23e8475c'%3E%3Ccircle cx='15' cy='-145' r='5'/%3E%3Ccircle cx='-25' cy='-88' r='5'/%3E%3Ccircle cx='35' cy='-33' r='5'/%3E%3C/g%3E%3Ccircle cy='-192' r='9' fill='%23ffd35c'/%3E%3C/g%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23s)'/%3E%3Ccircle cx='980' cy='130' r='55' fill='%23fff4cf'/%3E%3Cpath d='M0 640Q250 540 560 650T1200 610V800H0Z' fill='%23bcd3e6'/%3E%3Cuse href='%23t' x='100' y='680'/%3E%3Cuse href='%23t' transform='translate(270 660) scale(.7)'/%3E%3Cuse href='%23t' transform='translate(430 700) scale(1.1)'/%3E%3Cuse href='%23t' transform='translate(790 710) scale(1.1)'/%3E%3Cuse href='%23t' transform='translate(950 665) scale(.7)'/%3E%3Cuse href='%23t' x='1100' y='675'/%3E%3Cpath d='M0 720Q300 660 620 730T1200 710V800H0Z' fill='%23f4f9ff'/%3E%3C/svg%3E") center bottom/cover no-repeat}
-/* Falling snow */
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#fff 2px,transparent 3px),radial-gradient(circle,#fffb 1.5px,transparent 2.5px),radial-gradient(circle,#fff8 1px,transparent 2px);background-size:200px 200px,130px 130px,90px 90px;background-position:20px 30px,70px 90px,10px 60px;animation:snow 14s linear infinite}
 @keyframes snow{to{background-position:20px 430px,70px 350px,10px 240px}}
 @media (prefers-reduced-motion:reduce){body::after{animation:none}}
@@ -35,7 +32,6 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 </main>
 <script>
 // Edit the players here: "email": "name". Use lowercase emails.
-// Changing the players or SEED makes a new draw.
 const PLAYERS={
   "asha@example.com":"Asha",
   "ravi@example.com":"Ravi",
@@ -48,30 +44,89 @@ let s=SEED;
 const rand=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
 const c=[...NAMES];
 for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+
 const $=id=>document.getElementById(id);
-let me,shown=false;
-function draw(){
-  $("msg").textContent=shown?me+", you're buying a gift for":"Hi "+me+". Make sure nobody is looking.";
-  $("who").textContent=shown?c[(c.indexOf(me)+1)%c.length]:"";
-  $("who").hidden=!shown;$("btn").hidden=false;
-  $("btn").textContent=shown?"Hide":"Reveal my person";
+let me,revealed=false;   // revealed = name is currently on screen
+
+// Paste your Google Apps Script web app URL (ends in /exec) here
+const LOG_URL="https://script.google.com/macros/s/AKfycbzqbiy7LL3WTV4fe4DCdtVHf6I89CabSOZaFgofgytkGHxu-_UnMxModQP4Z3G_CnAG_A/exec";
+
+// Local cache: "ss2026:<name>" -> receiver name
+const seenKey=name=>"ss2026:"+name;
+
+function showAlready(receiver){
+  $("msg").textContent="You have already revealed your Secret Santa. Contact the organiser if you forgot.";
+  $("who").textContent=receiver;
+  $("who").hidden=false;
+  $("btn").hidden=true;
+  revealed=false;
 }
-$("form").onsubmit=e=>{
+
+$("form").onsubmit=async e=>{
   e.preventDefault();
   const key=$("mail").value.trim().toLowerCase();
-  shown=false;
+  revealed=false;
   if(!Object.hasOwn(PLAYERS,key)){
     $("msg").textContent="That email isn't on the player list. Check the spelling or ask the organiser.";
-    $("who").hidden=$("btn").hidden=true;
+    $("who").textContent="";$("who").hidden=true;$("btn").hidden=true;
     return;
   }
-  me=PLAYERS[key];draw();
+  me=PLAYERS[key];
+
+  // Fast path: already revealed on this device
+  const cached=localStorage.getItem(seenKey(me));
+  if(cached){ showAlready(cached); return; }
+
+  // Ask the sheet
+  $("msg").textContent="Checking…";
+  $("who").textContent="";$("who").hidden=true;$("btn").hidden=true;
+  try{
+    const res=await fetch(LOG_URL+"?giver="+encodeURIComponent(me),{method:"GET"});
+    const data=await res.json();
+    if(data.revealed){
+      localStorage.setItem(seenKey(me),data.receiver);
+      showAlready(data.receiver);
+      return;
+    }
+  }catch(_){ /* network failed — fall through to normal draw */ }
+
+  // First time: compute & offer reveal
+  const receiver=c[(c.indexOf(me)+1)%c.length];
+  $("msg").textContent="Hi "+me+". Make sure nobody is looking.";
+  $("who").textContent="";$("who").hidden=true;
+  $("btn").hidden=false;
+  $("btn").textContent="Reveal my person";
+  $("btn").dataset.receiver=receiver;
 };
-$("mail").oninput=()=>{shown=false;$("msg").textContent="Your result will appear here.";$("who").textContent="";$("who").hidden=$("btn").hidden=true};
-// Paste your Google Apps Script web app URL (ends in /exec) here
-const LOG_URL="https://script.google.com/macros/s/AKfycbw_fu47XdqClHbBrd5ea4wL6djgMWd3iDeJZKZmPxhcaj-g9MHBoM07DhpiivxJ-IFNdA/exec";
+
 $("btn").onclick=()=>{
-  shown=!shown;draw();
-  if(shown) fetch(LOG_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({giver:me,receiver:$("who").textContent})}).catch(()=>{});
+  if(revealed){
+    // Hide temporarily (allowed on same visit)
+    revealed=false;
+    $("msg").textContent="Hi "+me+". Make sure nobody is looking.";
+    $("who").textContent="";$("who").hidden=true;
+    $("btn").textContent="Reveal my person";
+    return;
+  }
+  const receiver=$("btn").dataset.receiver;
+  revealed=true;
+  $("msg").textContent=me+", you're buying a gift for";
+  $("who").textContent=receiver;
+  $("who").hidden=false;
+  $("btn").textContent="Hide";
+
+  // Cache locally and log server-side (idempotent per giver)
+  localStorage.setItem(seenKey(me),receiver);
+  fetch(LOG_URL,{
+    method:"POST",
+    mode:"no-cors",
+    body:new URLSearchParams({giver:me,receiver:receiver})
+  }).catch(()=>{});
+};
+
+$("mail").oninput=()=>{
+  revealed=false;
+  $("msg").textContent="Your result will appear here.";
+  $("who").textContent="";$("who").hidden=true;$("btn").hidden=true;
 };
 </script>
