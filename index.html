@@ -70,7 +70,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 // Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
   "praveenmv.rvic@rvei.edu.in":"Praveen",
-  "ishwaryan.rvic@rvei.edu.in":"Ishwarya"
+    "ishwaryan.rvic@rvei.edu.in":"Ishwarya"
 };
 const NAMES=Object.values(PLAYERS), SEED=20261203;
 let s=SEED;
@@ -81,7 +81,7 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 const $=id=>document.getElementById(id);
 let me, receiverOfMe, revealed=false;
 
-const LOG_URL="https://script.google.com/a/macros/rvei.edu.in/s/AKfycbzlWGhG5sibxFUkN5ycXPbs2Qsa9GAc043KLbEqANjU1-mLjPtd1gYbHytCGkZLwnxZRw/exec";
+const LOG_URL="https://script.google.com/a/macros/rvei.edu.in/s/AKfycbzS-H095Z91S6JenSl6Gx1A0tDgjcxGPWfkdhFBTGbLlzmwyritoXM3wavx9UBa4uPLWw/exec";
 
 function block(name, receiver){
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
@@ -113,9 +113,8 @@ $("form").onsubmit = async e => {
   try {
     const r = await fetch(LOG_URL + "?giver=" + encodeURIComponent(me));
     const data = await r.json();
-    if (key !== $("mail").value.trim().toLowerCase()) return; // input changed while waiting
     if (data.revealed) { block(me, data.receiver); return; }
-  } catch (_) { /* check failed; POST still blocks a second reveal */ }
+  } catch (_) { /* offline — POST still gates */ }
 
   receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
   offerReveal();
