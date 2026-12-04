@@ -70,7 +70,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 // Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
   "praveenmv.rvic@rvei.edu.in":"Praveen",
-    "ishwaryan.rvic@rvei.edu.in":"Ishwarya"
+  "ishwaryan.rvic@rvei.edu.in":"Ishwarya"
 };
 const NAMES=Object.values(PLAYERS), SEED=20261203;
 let s=SEED;
@@ -113,8 +113,9 @@ $("form").onsubmit = async e => {
   try {
     const r = await fetch(LOG_URL + "?giver=" + encodeURIComponent(me));
     const data = await r.json();
+    if (key !== $("mail").value.trim().toLowerCase()) return; // input changed while waiting
     if (data.revealed) { block(me, data.receiver); return; }
-  } catch (_) { /* offline — POST still gates */ }
+  } catch (_) { /* check failed; POST still blocks a second reveal */ }
 
   receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
   offerReveal();
