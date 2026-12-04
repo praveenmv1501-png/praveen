@@ -69,12 +69,8 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 <script>
 // Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
-  "asha@example.com":"Asha",
-  "ravi@example.com":"Ravi",
-  "meena@example.com":"Meena",
-  "john@example.com":"John",
-  "priya@example.com":"Priya",
   "praveenmv.rvic@rvei.edu.in":"Praveen"
+    "Ishwarya":    "ishwaryan.rvic@rvei.edu.in",
 };
 const NAMES=Object.values(PLAYERS), SEED=20261203;
 let s=SEED;
@@ -85,7 +81,7 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 const $=id=>document.getElementById(id);
 let me, receiverOfMe, revealed=false;
 
-const LOG_URL="https://script.google.com/macros/s/AKfycbwLnOSBffctwB5itbg_TMStQQxQeVliF5aTmCjIh28pPTmRy6xzTb7vWR5qp81aW_lL7g/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycbz0vU5KQwh3mQxpsuo30yo9MlfBXa5kxGbZBJgBdpNIbqyh6TYqIT5qCl-mbbWAeAV1Sw/exec";
 
 function block(name, receiver){
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
