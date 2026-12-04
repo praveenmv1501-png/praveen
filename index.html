@@ -66,11 +66,12 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 <form id="form" novalidate><input id="mail" type="email" placeholder="you@example.com" aria-label="Your email ID" autocomplete="email"><button>Find</button></form>
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 </main>
+
 <script>
 // Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
   "praveenmv.rvic@rvei.edu.in":"Praveen",
-    "ishwaryan.rvic@rvei.edu.in":"Ishwarya"
+  "ishwaryan.rvic@rvei.edu.in":"Ishwarya"
 };
 const NAMES=Object.values(PLAYERS), SEED=20261203;
 let s=SEED;
@@ -81,8 +82,14 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 const $=id=>document.getElementById(id);
 let me, receiverOfMe, revealed=false;
 
-const LOG_URL="https://script.google.com/a/macros/rvei.edu.in/s/AKfycbyKQ-OYtKCLZLLzHsCx94KOSXwciUb-3cCqDdD1lN7ZhUFshL3kCq4yZo6KrzGdfg5wBQ/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycby2pvxi8WOMemnAmMJ9eSC9MUrpfdTgsMXJQbhiHCGwAgJlLDyrwdQYlN--Q1huTRIv/exec";
 
+function showClosed(message){
+  $("msg").textContent = message;
+  $("who").textContent = ""; $("who").hidden = true;
+  $("btn").hidden = true;
+  revealed = false;
+}
 function block(name, receiver){
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
   $("who").textContent = receiver;
@@ -102,19 +109,21 @@ $("form").onsubmit = async e => {
   revealed = false; receiverOfMe = null;
 
   if (!Object.hasOwn(PLAYERS, key)) {
-    $("msg").textContent = "That email isn't on the player list. Check the spelling or ask the organiser.";
-    $("who").hidden = true; $("btn").hidden = true;
+    showClosed("That email isn't on the player list. Check the spelling or ask the organiser.");
     return;
   }
   me = PLAYERS[key];
 
-  $("msg").textContent = "Checking…";
-  $("who").hidden = true; $("btn").hidden = true;
+  showClosed("Checking…");
   try {
     const r = await fetch(LOG_URL + "?giver=" + encodeURIComponent(me));
     const data = await r.json();
+    if (data.closed) { showClosed(data.message); return; }
     if (data.revealed) { block(me, data.receiver); return; }
-  } catch (_) { /* offline — POST still gates */ }
+  } catch (_) {
+    showClosed("Could not check the draw. Please check your connection and try again.");
+    return;
+  }
 
   receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
   offerReveal();
@@ -136,6 +145,8 @@ $("btn").onclick = async () => {
       $("who").textContent = receiverOfMe;
       $("who").hidden = false;
       $("btn").textContent = "Hide";
+    } else if (text.startsWith("closed:")) {
+      showClosed(text.slice("closed:".length));
     } else if (text.startsWith("already:")) {
       block(me, text.slice("already:".length));
     } else {
@@ -168,6 +179,6 @@ for(let i=0;i<14;i++){
   const el=document.createElement("span");
   el.className="pop"; el.style.animationDelay=(i*.45)+"s";
   spot(el); el.onanimationiteration=()=>spot(el);
-  document.getElementById("deco").appendChild(el);
+  $("deco").appendChild(el);
 }
 </script>
