@@ -51,7 +51,7 @@ let me, receiverOfMe, revealed=false;
 const LOG_URL="https://script.google.com/macros/s/AKfycbx8dtjsYy2ySySDgB-C5729vPk-KD4JyJoeLG3PYEDrtCwgP6uOaQfG02_Scqh-4GcbJw/exec";
 
 function block(name, receiver){
-  $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
+  $("msg").textContent = name + ", you have already revealed your Secret Santa.";
   $("who").textContent = receiver;
   $("who").hidden = false;
   $("btn").hidden = true;
