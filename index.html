@@ -47,30 +47,25 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 const $=id=>document.getElementById(id);
 let me, receiverOfMe, revealed=false;
 
-// Paste your /exec URL here
-const LOG_URL="https://script.google.com/macros/s/AKfycbx8dtjsYy2ySySDgB-C5729vPk-KD4JyJoeLG3PYEDrtCwgP6uOaQfG02_Scqh-4GcbJw/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycbzllaUzb9z4U47ELVmvba4tr5FMhVKyag9QV_9JHR1EWvhxeFkqEAY-pIxXanWFRnjZjw/exec";
 
 function block(name, receiver){
-  $("msg").textContent = name + ", you have already revealed your Secret Santa.";
+  $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
   $("who").textContent = receiver;
   $("who").hidden = false;
   $("btn").hidden = true;
   revealed = false;
 }
-
 function offerReveal(){
   $("msg").textContent = "Hi " + me + ". Make sure nobody is looking.";
-  $("who").textContent = "";
-  $("who").hidden = true;
-  $("btn").hidden = false;
-  $("btn").textContent = "Reveal my person";
+  $("who").textContent = ""; $("who").hidden = true;
+  $("btn").hidden = false; $("btn").textContent = "Reveal my person";
 }
 
 $("form").onsubmit = async e => {
   e.preventDefault();
   const key = $("mail").value.trim().toLowerCase();
-  revealed = false;
-  receiverOfMe = null;
+  revealed = false; receiverOfMe = null;
 
   if (!Object.hasOwn(PLAYERS, key)) {
     $("msg").textContent = "That email isn't on the player list. Check the spelling or ask the organiser.";
@@ -79,33 +74,26 @@ $("form").onsubmit = async e => {
   }
   me = PLAYERS[key];
 
-  // 1) Ask the sheet: already revealed?
   $("msg").textContent = "Checking…";
   $("who").hidden = true; $("btn").hidden = true;
   try {
     const r = await fetch(LOG_URL + "?giver=" + encodeURIComponent(me));
     const data = await r.json();
     if (data.revealed) { block(me, data.receiver); return; }
-  } catch (_) { /* offline — fall through; POST will still gate */ }
+  } catch (_) { /* offline — POST still gates */ }
 
-  // 2) Not yet revealed: compute locally and offer reveal
   receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
   offerReveal();
 };
 
 $("btn").onclick = async () => {
-  if (revealed) { // hide again (same visit only)
-    revealed = false;
-    offerReveal();
-    return;
-  }
+  if (revealed) { revealed = false; offerReveal(); return; }
 
-  // Record FIRST, then reveal — server is authoritative
   $("msg").textContent = "Saving…";
   $("btn").disabled = true;
   try {
     const body = new URLSearchParams({ giver: me, receiver: receiverOfMe });
-    const r = await fetch(LOG_URL, { method: "POST", body: body });
+    const r = await fetch(LOG_URL, { method: "POST", body });
     const text = (await r.text()).trim();
 
     if (text === "ok") {
@@ -115,9 +103,7 @@ $("btn").onclick = async () => {
       $("who").hidden = false;
       $("btn").textContent = "Hide";
     } else if (text.startsWith("already:")) {
-      // Sheet refused (race or repeat) — show stored answer, lock
-      const stored = text.slice("already:".length);
-      block(me, stored);
+      block(me, text.slice("already:".length));
     } else {
       $("msg").textContent = "Could not record your result. Please try again or contact the organiser.";
       $("btn").textContent = "Reveal my person";
