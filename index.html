@@ -31,12 +31,14 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 </main>
 <script>
+// Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
-  "pravenmv1501@gmail.com":"Praveen",
+  "asha@example.com":"Asha",
   "ravi@example.com":"Ravi",
   "meena@example.com":"Meena",
   "john@example.com":"John",
-  "priya@example.com":"Priya"
+  "priya@example.com":"Priya",
+  "praveenmv.rvic@rvei.edu.in":"Praveen"
 };
 const NAMES=Object.values(PLAYERS), SEED=20261203;
 let s=SEED;
@@ -47,7 +49,7 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 const $=id=>document.getElementById(id);
 let me, receiverOfMe, revealed=false;
 
-const LOG_URL="https://script.google.com/macros/s/AKfycbzkeJGSCy4tlUmv3lOp1e61fCoj5goq3R8LllVhXPlwwZOSdW2NZW9_QydGPk58Mqgpgg/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycby7rbQxCjcYX3kf-Ow45dsIUe8FPIUi58HHnJpeiEiSR2_zWeXlJmTFx2rNg4u35OyvCg/exec";
 
 function block(name, receiver){
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
