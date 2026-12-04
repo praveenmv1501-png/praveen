@@ -31,7 +31,6 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 </main>
 <script>
-// Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
   "asha@example.com":"Asha",
   "ravi@example.com":"Ravi",
@@ -46,87 +45,94 @@ const c=[...NAMES];
 for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
 
 const $=id=>document.getElementById(id);
-let me,revealed=false;   // revealed = name is currently on screen
+let me, receiverOfMe, revealed=false;
 
-// Paste your Google Apps Script web app URL (ends in /exec) here
-const LOG_URL="https://script.google.com/macros/s/AKfycbzqbiy7LL3WTV4fe4DCdtVHf6I89CabSOZaFgofgytkGHxu-_UnMxModQP4Z3G_CnAG_A/exec";
+// Paste your /exec URL here
+const LOG_URL="https://script.google.com/macros/s/AKfycbw_fu47XdqClHbBrd5ea4wL6djgMWd3iDeJZKZmPxhcaj-g9MHBoM07DhpiivxJ-IFNdA/exec";
 
-// Local cache: "ss2026:<name>" -> receiver name
-const seenKey=name=>"ss2026:"+name;
-
-function showAlready(receiver){
-  $("msg").textContent="You have already revealed your Secret Santa. Contact the organiser if you forgot.";
-  $("who").textContent=receiver;
-  $("who").hidden=false;
-  $("btn").hidden=true;
-  revealed=false;
+function block(name, receiver){
+  $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
+  $("who").textContent = receiver;
+  $("who").hidden = false;
+  $("btn").hidden = true;
+  revealed = false;
 }
 
-$("form").onsubmit=async e=>{
+function offerReveal(){
+  $("msg").textContent = "Hi " + me + ". Make sure nobody is looking.";
+  $("who").textContent = "";
+  $("who").hidden = true;
+  $("btn").hidden = false;
+  $("btn").textContent = "Reveal my person";
+}
+
+$("form").onsubmit = async e => {
   e.preventDefault();
-  const key=$("mail").value.trim().toLowerCase();
-  revealed=false;
-  if(!Object.hasOwn(PLAYERS,key)){
-    $("msg").textContent="That email isn't on the player list. Check the spelling or ask the organiser.";
-    $("who").textContent="";$("who").hidden=true;$("btn").hidden=true;
+  const key = $("mail").value.trim().toLowerCase();
+  revealed = false;
+  receiverOfMe = null;
+
+  if (!Object.hasOwn(PLAYERS, key)) {
+    $("msg").textContent = "That email isn't on the player list. Check the spelling or ask the organiser.";
+    $("who").hidden = true; $("btn").hidden = true;
     return;
   }
-  me=PLAYERS[key];
+  me = PLAYERS[key];
 
-  // Fast path: already revealed on this device
-  const cached=localStorage.getItem(seenKey(me));
-  if(cached){ showAlready(cached); return; }
+  // 1) Ask the sheet: already revealed?
+  $("msg").textContent = "Checking…";
+  $("who").hidden = true; $("btn").hidden = true;
+  try {
+    const r = await fetch(LOG_URL + "?giver=" + encodeURIComponent(me));
+    const data = await r.json();
+    if (data.revealed) { block(me, data.receiver); return; }
+  } catch (_) { /* offline — fall through; POST will still gate */ }
 
-  // Ask the sheet
-  $("msg").textContent="Checking…";
-  $("who").textContent="";$("who").hidden=true;$("btn").hidden=true;
-  try{
-    const res=await fetch(LOG_URL+"?giver="+encodeURIComponent(me),{method:"GET"});
-    const data=await res.json();
-    if(data.revealed){
-      localStorage.setItem(seenKey(me),data.receiver);
-      showAlready(data.receiver);
-      return;
+  // 2) Not yet revealed: compute locally and offer reveal
+  receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
+  offerReveal();
+};
+
+$("btn").onclick = async () => {
+  if (revealed) { // hide again (same visit only)
+    revealed = false;
+    offerReveal();
+    return;
+  }
+
+  // Record FIRST, then reveal — server is authoritative
+  $("msg").textContent = "Saving…";
+  $("btn").disabled = true;
+  try {
+    const body = new URLSearchParams({ giver: me, receiver: receiverOfMe });
+    const r = await fetch(LOG_URL, { method: "POST", body: body });
+    const text = (await r.text()).trim();
+
+    if (text === "ok") {
+      revealed = true;
+      $("msg").textContent = me + ", you're buying a gift for";
+      $("who").textContent = receiverOfMe;
+      $("who").hidden = false;
+      $("btn").textContent = "Hide";
+    } else if (text.startsWith("already:")) {
+      // Sheet refused (race or repeat) — show stored answer, lock
+      const stored = text.slice("already:".length);
+      block(me, stored);
+    } else {
+      $("msg").textContent = "Could not record your result. Please try again or contact the organiser.";
+      $("btn").textContent = "Reveal my person";
     }
-  }catch(_){ /* network failed — fall through to normal draw */ }
-
-  // First time: compute & offer reveal
-  const receiver=c[(c.indexOf(me)+1)%c.length];
-  $("msg").textContent="Hi "+me+". Make sure nobody is looking.";
-  $("who").textContent="";$("who").hidden=true;
-  $("btn").hidden=false;
-  $("btn").textContent="Reveal my person";
-  $("btn").dataset.receiver=receiver;
-};
-
-$("btn").onclick=()=>{
-  if(revealed){
-    // Hide temporarily (allowed on same visit)
-    revealed=false;
-    $("msg").textContent="Hi "+me+". Make sure nobody is looking.";
-    $("who").textContent="";$("who").hidden=true;
-    $("btn").textContent="Reveal my person";
-    return;
+  } catch (_) {
+    $("msg").textContent = "Network error. Please check your connection and try again.";
+    $("btn").textContent = "Reveal my person";
+  } finally {
+    $("btn").disabled = false;
   }
-  const receiver=$("btn").dataset.receiver;
-  revealed=true;
-  $("msg").textContent=me+", you're buying a gift for";
-  $("who").textContent=receiver;
-  $("who").hidden=false;
-  $("btn").textContent="Hide";
-
-  // Cache locally and log server-side (idempotent per giver)
-  localStorage.setItem(seenKey(me),receiver);
-  fetch(LOG_URL,{
-    method:"POST",
-    mode:"no-cors",
-    body:new URLSearchParams({giver:me,receiver:receiver})
-  }).catch(()=>{});
 };
 
-$("mail").oninput=()=>{
-  revealed=false;
-  $("msg").textContent="Your result will appear here.";
-  $("who").textContent="";$("who").hidden=true;$("btn").hidden=true;
+$("mail").oninput = () => {
+  revealed = false;
+  $("msg").textContent = "Your result will appear here.";
+  $("who").textContent = ""; $("who").hidden = true; $("btn").hidden = true;
 };
 </script>
