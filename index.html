@@ -7,17 +7,11 @@
 <style>
 /* Layout: one narrow column; name tags, then a gift-tag reveal */
 :root{--bg:#eef4f1;--card:#fff;--fg:#14332a;--muted:#50685f;--accent:#b3203a;--on:#fff;--line:#c5d6ce}
-body{margin:0;min-height:100vh;background:#0b1d3a;color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
-/* Christmas background: inline SVG, no external image needed */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0b1d3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23081630'/%3E%3Cstop offset='1' stop-color='%232b5278'/%3E%3C/linearGradient%3E%3Cg id='t'%3E%3Crect x='-8' y='-20' width='16' height='25' fill='%235a3a22'/%3E%3Cpath d='M0-190L45-120H22L65-70H35L80-15H-80L-35-70H-65L-22-120H-45Z' fill='%23175c3f'/%3E%3Cg fill='%23ffd35c'%3E%3Ccircle cx='-15' cy='-130' r='5'/%3E%3Ccircle cx='25' cy='-85' r='5'/%3E%3Ccircle cx='-35' cy='-35' r='5'/%3E%3C/g%3E%3Cg fill='%23e8475c'%3E%3Ccircle cx='15' cy='-145' r='5'/%3E%3Ccircle cx='-25' cy='-88' r='5'/%3E%3Ccircle cx='35' cy='-33' r='5'/%3E%3C/g%3E%3Ccircle cy='-192' r='9' fill='%23ffd35c'/%3E%3C/g%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23s)'/%3E%3Ccircle cx='980' cy='130' r='55' fill='%23fff4cf'/%3E%3Cpath d='M0 640Q250 540 560 650T1200 610V800H0Z' fill='%23bcd3e6'/%3E%3Cuse href='%23t' x='100' y='680'/%3E%3Cuse href='%23t' transform='translate(270 660) scale(.7)'/%3E%3Cuse href='%23t' transform='translate(430 700) scale(1.1)'/%3E%3Cuse href='%23t' transform='translate(790 710) scale(1.1)'/%3E%3Cuse href='%23t' transform='translate(950 665) scale(.7)'/%3E%3Cuse href='%23t' x='1100' y='675'/%3E%3Cpath d='M0 720Q300 660 620 730T1200 710V800H0Z' fill='%23f4f9ff'/%3E%3C/svg%3E") center bottom/cover no-repeat}
-/* Falling snow */
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#fff 2px,transparent 3px),radial-gradient(circle,#fffb 1.5px,transparent 2.5px),radial-gradient(circle,#fff8 1px,transparent 2px);background-size:200px 200px,130px 130px,90px 90px;background-position:20px 30px,70px 90px,10px 60px;animation:snow 14s linear infinite}
-@keyframes snow{to{background-position:20px 430px,70px 350px,10px 240px}}
-@media (prefers-reduced-motion:reduce){body::after{animation:none}}
-main{box-sizing:border-box;max-width:32rem;margin:32px auto;padding:28px 20px}
-h1,main>p{color:#fff;text-shadow:0 2px 8px #000a}
-@media (max-width:34rem){main{margin:20px 12px}}
-h1{font:700 2.2rem/1.15 Fraunces,Georgia,serif;margin:0 0 8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f211c;--card:#17302a;--fg:#eaf4ef;--muted:#a5bdb3;--accent:#f0687c;--on:#1c0a0e;--line:#2f5046;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f211c;--card:#17302a;--fg:#eaf4ef;--muted:#a5bdb3;--accent:#f0687c;--on:#1c0a0e;--line:#2f5046;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 2.4rem/1.1 Fraunces,Georgia,serif;margin:0 0 8px}
 p{color:var(--muted)}
 #form{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
 input{flex:1 1 14rem;min-width:0;font:inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
@@ -28,50 +22,52 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #who{font:700 2rem Fraunces,Georgia,serif;color:var(--accent);margin:8px 0 16px;overflow-wrap:anywhere}
 </style>
 <main>
-<h1>RVIC - Secret Santa - 2026</h1>
-<p>Enter your email ID to find who you're buying a gift for. Please use only your own RVIC MAIL. Your result is recorded for the organiser.</p>
-<form id="form" novalidate><input id="mail" type="email" placeholder="you@example.com" aria-label="Your email ID" autocomplete="email"><button>Find</button></form>
+<h1>Secret Santa</h1>
+<p>Enter your email ID to find who you're buying a gift for. Please use only your own. We'll email you a code. Each email can be entered only once, so make sure nobody is looking. Your result is recorded for the organiser.</p>
+<form id="form" novalidate><input id="mail" type="email" placeholder="you@example.com" aria-label="Your email ID" autocomplete="email"><button id="send">Send code</button><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Code from your email" autocomplete="one-time-code"><button type="button" id="find">Reveal</button></form>
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 </main>
 <script>
-// Edit the players here: "email": "name". Use lowercase emails.
-// Changing the players or SEED makes a new draw.
-const PLAYERS={
-  "asha@example.com":"Asha",
-  "ravi@example.com":"Ravi",
-  "meena@example.com":"Meena",
-  "john@example.com":"John",
-  "priya@example.com":"Priya"
-};
-const NAMES=Object.values(PLAYERS), SEED=20261203;
-let s=SEED;
-const rand=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
-const c=[...NAMES];
-for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
-const $=id=>document.getElementById(id);
-let me,shown=false;
-function draw(){
-  $("msg").textContent=shown?me+", you're buying a gift for":"Hi "+me+". Make sure nobody is looking.";
-  $("who").textContent=shown?c[(c.indexOf(me)+1)%c.length]:"";
-  $("who").hidden=!shown;$("btn").hidden=false;
-  $("btn").textContent=shown?"Hide":"Reveal my person";
-}
-$("form").onsubmit=e=>{
-  e.preventDefault();
-  const key=$("mail").value.trim().toLowerCase();
-  shown=false;
-  if(!Object.hasOwn(PLAYERS,key)){
-    $("msg").textContent="That email isn't on the player list. Check the spelling or ask the organiser.";
-    $("who").hidden=$("btn").hidden=true;
-    return;
-  }
-  me=PLAYERS[key];draw();
-};
-$("mail").oninput=()=>{shown=false;$("msg").textContent="Your result will appear here.";$("who").textContent="";$("who").hidden=$("btn").hidden=true};
 // Paste your Google Apps Script web app URL (ends in /exec) here
-const LOG_URL="https://script.google.com/macros/s/AKfycbznD2VeeRKt3U09O0i1tR4uNB0DJMa0yJQCWkM0oKRxLmmTP7jW5PkawqbBrhrTasjGAQ/exec";
-$("btn").onclick=()=>{
-  shown=!shown;draw();
-  if(shown) fetch(LOG_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({giver:me,receiver:$("who").textContent})}).catch(()=>{});
+const LOG_URL="https://script.google.com/macros/s/AKfycbwS-_PrmPOTFdJ47bPeET67igfwmfrKwQbmhNB2Pk_bF5UtzCpQ7Oa4N9b4GGhCmF7fVg/exec";
+const $=id=>document.getElementById(id);
+function show(msg,who){
+  $("msg").textContent=msg;$("who").textContent=who||"";
+  $("who").hidden=$("btn").hidden=!who;$("btn").textContent="Hide";
+}
+const MESSAGES={
+  entered:"This email has already been entered. A second attempt isn't allowed. If you have your code, enter it and click Reveal.",
+  sent:"Code sent. Check your inbox and spam folder, then enter it and click Reveal.",
+  wait:"A code was just sent. Wait a minute before asking for another.",
+  wrong:"That code isn't right. Try again.",
+  expired:"This code is no longer valid. Ask the organiser.",
+  mailfail:"Couldn't send the code. Ask the organiser.",
+  used:"This email has already found its Secret Santa. A second attempt isn't allowed.",
+  unknown:"That email isn't on the player list. Check the spelling or ask the organiser."
 };
+async function ask(code){
+  const email=$("mail").value.trim().toLowerCase();
+  if(!email) return show("Enter your email ID.");
+  const controls=["mail","code","send","find"].map($);
+  controls.forEach(x=>x.disabled=true);
+  show("Please wait...");
+  try{
+    const r=await (await fetch(LOG_URL,{method:"POST",body:new URLSearchParams({email,code})})).json();
+    if(r.status==="ok"){$("code").value="";show(r.name+", you're buying a gift for",r.receiver)}
+    else show(MESSAGES[r.status]||"Something went wrong. Ask the organiser.");
+  }catch(err){
+    show("Couldn't reach the server. Try again, or ask the organiser.");
+  }
+  controls.forEach(x=>x.disabled=false);
+}
+function reveal(){
+  const code=$("code").value.trim();
+  if(!/^[0-9]{6}$/.test(code)) return show("Enter the 6-digit code from your email.");
+  ask(code);
+}
+$("form").onsubmit=e=>{e.preventDefault();$("code").value.trim()?reveal():ask("")};
+$("send").type="button";
+$("send").onclick=()=>ask("");
+$("find").onclick=reveal;
+$("btn").onclick=()=>{$("mail").value=$("code").value="";show("Hidden. Happy gifting!")};
 </script>
