@@ -77,6 +77,12 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 .flake svg{display:block;width:100%;height:100%}
 @keyframes fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate3d(var(--dx),108vh,0) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.flake{animation:none;opacity:.8;top:var(--y)}.glint{animation:none}}
+/* ---- Countdown timer styles ---- */
+#countdown{font:700 3rem/1.1 Fraunces,Georgia,serif;color:var(--accent);margin:8px 0 16px;letter-spacing:.05em}
+#countdown .pulse{display:inline-block;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.15)}}
+#msg.countdown-msg{font:600 1.15rem/1.4 Inter,system-ui,sans-serif;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){#countdown .pulse{animation:none}}
 </style>
 
 <!-- Snowflake crystal used for falling flakes and ground sparkles -->
@@ -150,7 +156,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 </div>
 <form id="form" novalidate><input id="mail" type="email" placeholder="you@example.com" aria-label="Your email ID" autocomplete="email"><button>Find</button></form>
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
-<figure id="quote"><blockquote id="qt">“I will honour Christmas in my heart, and try to keep it all the year.”</blockquote><figcaption id="qa">Charles Dickens, A Christmas Carol</figcaption></figure>
+<figure id="quote"><blockquote id="qt">"I will honour Christmas in my heart, and try to keep it all the year."</blockquote><figcaption id="qa">Charles Dickens, A Christmas Carol</figcaption></figure>
 </main>
 
 <script>
@@ -169,34 +175,107 @@ const rand=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imu
 const c=[...NAMES];
 for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
 
+// ---- Draw window constants (IST) ----
+const DRAW_START = new Date("2026-12-07T12:40:00+05:30").getTime();
+const DRAW_END   = new Date("2026-12-10T12:45:00+05:30").getTime();
+const COUNTDOWN_LEAD_MS = 10000; // 10 seconds before start
+
 const $=id=>document.getElementById(id);
 let me, receiverOfMe, revealed=false;
+let countdownInterval = null;
 
 const LOG_URL="https://script.google.com/macros/s/AKfycbyTdhZNLPFFCezvE6669MLVXzuyok0POEMcYrctdVbVsBKRup1klsMJXQcinRWP18_7hg/exec";
 
+function getClosedMessage(){
+  const now = Date.now();
+  if (now < DRAW_START) return "The draw opens on 07.12.2026 at 12:40 PM.";
+  if (now >= DRAW_END)  return "The draw closed on 10.12.2026 at 12:45 PM.";
+  return "";
+}
+
+function clearCountdown(){
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+}
+
 function showClosed(message){
+  clearCountdown();
   $("msg").textContent = message;
+  $("msg").classList.remove("countdown-msg");
   $("who").textContent = ""; $("who").hidden = true;
   $("btn").hidden = true;
   revealed = false;
 }
+
 function block(name, receiver){
+  clearCountdown();
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
   $("who").textContent = receiver;
   $("who").hidden = false;
   $("btn").hidden = true;
   revealed = false;
 }
+
 function offerReveal(){
+  clearCountdown();
   $("msg").textContent = "Hi " + me + ". Make sure nobody is looking.";
   $("who").textContent = ""; $("who").hidden = true;
   $("btn").hidden = false; $("btn").textContent = "Reveal my person";
 }
 
+// ---- Countdown timer ----
+function showCountdown(){
+  clearCountdown();
+  $("msg").classList.add("countdown-msg");
+
+  function tick(){
+    const now = Date.now();
+
+    if (now >= DRAW_START){
+      clearCountdown();
+      $("msg").classList.remove("countdown-msg");
+      $("msg").textContent = "🎄 The draw is now open! Enter your email ID above.";
+      $("who").textContent = ""; $("who").hidden = true;
+      $("btn").hidden = true;
+      revealed = false;
+      return;
+    }
+
+    const secs = Math.ceil((DRAW_START - now) / 1000);
+    const label = secs === 1 ? "second" : "seconds";
+    $("msg").textContent = "🎄 The draw opens in " + secs + " " + label + "…";
+    $("who").textContent = ""; $("who").hidden = true;
+    $("btn").hidden = true;
+    revealed = false;
+  }
+
+  tick();
+  countdownInterval = setInterval(tick, 200);
+}
+
 $("form").onsubmit = async e => {
   e.preventDefault();
+  clearCountdown();
+
   const key = $("mail").value.trim().toLowerCase();
   revealed = false; receiverOfMe = null;
+
+  // Local time check for instant feedback
+  const now = Date.now();
+  if (now < DRAW_START){
+    if (DRAW_START - now <= COUNTDOWN_LEAD_MS){
+      showCountdown();
+      return;
+    }
+    showClosed(getClosedMessage());
+    return;
+  }
+  if (now >= DRAW_END){
+    showClosed(getClosedMessage());
+    return;
+  }
 
   if (!Object.hasOwn(PLAYERS, key)) {
     showClosed("That email isn't on the player list. Check the spelling or ask the organiser.");
@@ -252,7 +331,9 @@ $("btn").onclick = async () => {
 };
 
 $("mail").oninput = () => {
+  clearCountdown();
   revealed = false;
+  $("msg").classList.remove("countdown-msg");
   $("msg").textContent = "Your result will appear here.";
   $("who").textContent = ""; $("who").hidden = true; $("btn").hidden = true;
 };
