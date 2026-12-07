@@ -77,6 +77,15 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 .flake svg{display:block;width:100%;height:100%}
 @keyframes fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate3d(var(--dx),108vh,0) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.flake{animation:none;opacity:.8;top:var(--y)}.glint{animation:none}}
+
+/* ---- Last-10-seconds countdown ---- */
+#cd{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:16px;padding:8px 28px;border-radius:999px;background:#050d1fea;border:2px solid #ffd35c;box-shadow:0 0 28px #ffd35c66;white-space:nowrap;pointer-events:none;color:#fff}
+#cd.on{display:flex}
+#cdl{font:700 clamp(.95rem,3.2vw,1.3rem) Fraunces,Georgia,serif;letter-spacing:.03em}
+#cdn{min-width:1.6ch;text-align:center;font:700 clamp(2.6rem,10vw,3.8rem)/1 Fraunces,Georgia,serif;color:#ffd35c;animation:cdpop 1s ease-out infinite}
+#cdn.go{color:#7dffb0;animation:none}
+@keyframes cdpop{0%{transform:scale(1.4);opacity:.3}30%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:.85}}
+@media (prefers-reduced-motion:reduce){#cdn{animation:none}}
 </style>
 
 <!-- Snowflake crystal used for falling flakes and ground sparkles -->
@@ -127,6 +136,8 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 
 <div id="flakes" aria-hidden="true"></div>
 
+<div id="cd" aria-live="assertive"><div id="cdl"></div><div id="cdn"></div></div>
+
 <main>
 <h1>RVIC - Secret Santa - 2026</h1>
 <p>Enter your email ID to find who you're buying a gift for. Please use only your own RVIC MAIL. Your result is recorded for the organiser.</p>
@@ -170,6 +181,28 @@ const c=[...NAMES];
 for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
 
 const $=id=>document.getElementById(id);
+
+// Last-10-seconds countdown (runs on its own, even if no email is typed)
+const START=(Date.now()+13000), CD_SECONDS=10;
+(function(){
+  const box=$("cd"), lab=$("cdl"), num=$("cdn");
+  function tick(){
+    const ms=START-Date.now();
+    if(ms>0 && ms<=CD_SECONDS*1000){
+      box.classList.add("on"); num.classList.remove("go");
+      lab.textContent="The draw opens in";
+      const n=String(Math.ceil(ms/1000));
+      if(num.textContent!==n) num.textContent=n;
+    } else if(ms<=0 && ms>-3000){
+      box.classList.add("on"); num.classList.add("go");
+      lab.textContent="The draw is open!";
+      num.textContent="Go!";
+    } else {
+      box.classList.remove("on"); num.textContent="";
+    }
+  }
+  tick(); setInterval(tick,200);
+})();
 let me, receiverOfMe, revealed=false;
 
 const LOG_URL="https://script.google.com/macros/s/AKfycbxe40g0Qi3VtgRdC2idqQO0sGlysRdDdRYXBxj-yn8KrxXNxdfec4UAt_EvIQF4KD9TjA/exec";
@@ -203,6 +236,12 @@ $("form").onsubmit = async e => {
     return;
   }
   me = PLAYERS[key];
+
+  // Submitted inside the countdown: wait for the start time, then continue automatically
+  if (START - Date.now() > 0 && START - Date.now() <= CD_SECONDS * 1000) {
+    showClosed("Get ready… the draw opens in a moment.");
+    await new Promise(r => setTimeout(r, START - Date.now() + 1500));
+  }
 
   showClosed("Checking…");
   try {
