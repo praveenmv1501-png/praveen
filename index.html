@@ -79,15 +79,6 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 .flake svg{display:block;width:100%;height:100%}
 @keyframes fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate3d(var(--dx),108vh,0) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.flake{animation:none;opacity:.8;top:var(--y)}.glint{animation:none}}
-/* ---- Reveal popup + confetti ---- */
-#boom{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
-#modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#050d1fcc;padding:20px}
-#modal.show{display:flex}
-#modal .box{background:#fff;border:3px solid #ffd35c;border-radius:20px;padding:28px 24px;max-width:22rem;width:100%;text-align:center;animation:zoom .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes zoom{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-#modal h2{font:700 1.5rem Fraunces,Georgia,serif;color:#14332a;margin:4px 0}
-#modal .big{font:700 2.2rem Fraunces,Georgia,serif;color:#b3203a;margin:6px 0 12px;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){#modal .box{animation:none}}
 </style>
 
 <!-- Snowflake crystal used for falling flakes and ground sparkles -->
@@ -160,18 +151,6 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 <section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 <figure id="quote"><blockquote id="qt">“I will honour Christmas in my heart, and try to keep it all the year.”</blockquote><figcaption id="qa">Charles Dickens, A Christmas Carol</figcaption></figure>
 </main>
-
-<canvas id="boom" aria-hidden="true"></canvas>
-<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-  <div class="box">
-    <div style="font-size:3rem">🎁</div>
-    <h2 id="mtitle">It's a match!</h2>
-    <p style="margin:0">You're Secret Santa for</p>
-    <div class="big" id="mname"></div>
-    <p style="margin:0 0 16px">Shh… keep it a secret! 🤫</p>
-    <button class="go" id="mclose">Got it!</button>
-  </div>
-</div>
 
 <script>
 // Edit the players here: "email": "name". Use lowercase emails.
@@ -255,7 +234,6 @@ $("btn").onclick = async () => {
       $("who").textContent = receiverOfMe;
       $("who").hidden = false;
       $("btn").textContent = "Hide";
-      celebrate(receiverOfMe);
     } else if (text.startsWith("closed:")) {
       showClosed(text.slice("closed:".length));
     } else if (text.startsWith("already:")) {
@@ -407,45 +385,4 @@ for(let i=0;i<14;i++){
   "</svg>";
   document.getElementById("scene").innerHTML=svg;
 })();
-
-// Popup + confetti blast after a successful reveal
-function celebrate(name){
-  $("mname").textContent = name;
-  $("modal").classList.add("show");
-  $("mclose").focus();
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-
-  const cv = $("boom"), ctx = cv.getContext("2d");
-  cv.width = innerWidth; cv.height = innerHeight;
-  const colors = ["#b3203a","#ffd35c","#1d7553","#6ec6ff","#ffffff","#e8475c","#7a3f9d"];
-  const bits = [];
-  const burst = (x, y, n, spread, dir) => {
-    for (let i = 0; i < n; i++) {
-      const a = dir + (Math.random() - .5) * spread, v = 8 + Math.random() * 12;
-      bits.push({x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, w: 6 + Math.random()*6, h: 4 + Math.random()*6,
-        r: Math.random()*6.28, vr: (Math.random()-.5)*.4, c: colors[i % colors.length], life: 0});
-    }
-  };
-  // centre blast + two side cannons + a second centre pop
-  burst(cv.width/2, cv.height*.45, 120, 6.28, 0);
-  burst(0, cv.height, 90, 1, -Math.PI/3);
-  burst(cv.width, cv.height, 90, 1, -2*Math.PI/3);
-  setTimeout(() => burst(cv.width/2, cv.height*.35, 80, 6.28, 0), 350);
-
-  (function frame(){
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    for (let i = bits.length - 1; i >= 0; i--) {
-      const b = bits[i];
-      b.vy += .35; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life++;
-      if (b.y > cv.height + 20 || b.life > 220) { bits.splice(i, 1); continue; }
-      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
-      ctx.globalAlpha = Math.min(1, (220 - b.life) / 60);
-      ctx.fillStyle = b.c; ctx.fillRect(-b.w/2, -b.h/2, b.w, b.h); ctx.restore();
-    }
-    if (bits.length) requestAnimationFrame(frame); else ctx.clearRect(0, 0, cv.width, cv.height);
-  })();
-}
-$("mclose").onclick = () => $("modal").classList.remove("show");
-$("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.remove("show"); };
-document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").classList.remove("show"); });
 </script>
