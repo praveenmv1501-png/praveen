@@ -20,7 +20,6 @@ input{flex:1 1 14rem;min-width:0;font:inherit;padding:10px 16px;border-radius:99
 button{font:600 1rem Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 button[aria-pressed="true"],.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-button:disabled{opacity:.55;cursor:not-allowed}
 #tag{background:var(--card);border:2px dashed var(--accent);border-radius:14px;padding:24px;text-align:center}
 #who{font:700 2rem Fraunces,Georgia,serif;color:var(--accent);margin:8px 0 16px;overflow-wrap:anywhere}
 #deco{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -54,6 +53,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 .tw{animation:tw 3.2s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.15}}
 @media (prefers-reduced-motion:reduce){.tw{animation:none}}
+/* ---- Santa walking on the snow ---- */
 #walker{position:fixed;left:0;bottom:clamp(14px,4vw,52px);width:clamp(80px,12vw,140px);z-index:2;pointer-events:none;animation:stroll 36s linear infinite}
 #walker svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 0 6px #0a183055)}
 @keyframes stroll{from{transform:translateX(-105%)}to{transform:translateX(100vw)}}
@@ -65,6 +65,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 .ar{animation:warm .6s ease-in-out infinite alternate;animation-delay:-.6s}
 .wb{animation:wbob .3s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#walker{animation:none;left:6%}.lf,.lb,.ar,.wb{animation:none}}
+/* ---- Snow images ---- */
 #drift{position:fixed;left:0;right:0;bottom:0;height:clamp(90px,16vw,170px);z-index:-1;pointer-events:none}
 #drift>svg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 -4px 10px #bcd8ffaa)}
 #glints{position:absolute;inset:0}
@@ -77,6 +78,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 @keyframes fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate3d(var(--dx),108vh,0) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.flake{animation:none;opacity:.8;top:var(--y)}.glint{animation:none}}
 
+/* ---- Last-10-seconds countdown ---- */
 #cd{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:16px;padding:8px 28px;border-radius:999px;background:#050d1fea;border:2px solid #ffd35c;box-shadow:0 0 28px #ffd35c66;white-space:nowrap;pointer-events:none;color:#fff}
 #cd.on{display:flex}
 #cdl{font:700 clamp(.95rem,3.2vw,1.3rem) Fraunces,Georgia,serif;letter-spacing:.03em}
@@ -84,13 +86,9 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 #cdn.cdgo{color:#7dffb0;animation:none}
 @keyframes cdpop{0%{transform:scale(1.4);opacity:.3}30%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:.85}}
 @media (prefers-reduced-motion:reduce){#cdn{animation:none}}
-
-/* OTP box */
-#otpwrap{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-#otpwrap label{display:block;width:100%;color:var(--muted);font-size:.95rem}
-#otp{flex:0 1 220px;text-align:center;letter-spacing:8px;font-size:1.3rem;font-weight:600}
 </style>
 
+<!-- Snowflake crystal used for falling flakes and ground sparkles -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="sf" viewBox="-12 -12 24 24"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none">
 <g id="arm"><path d="M0 0V-10M0-6L-3.2-9.2M0-6L3.2-9.2M0-3L-2-5M0-3L2-5"/></g>
@@ -142,7 +140,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 
 <main>
 <h1>RVIC - Secret Santa - 2026</h1>
-<p>Enter your email ID to find who you're buying a gift for. Please use only your own RVIC MAIL. We'll send a verification code to that inbox.</p>
+<p>Enter your email ID to find who you're buying a gift for. Please use only your own RVIC MAIL. Your result is recorded for the organiser.</p>
 <p><b>Note: enter your mail ID in lowercase.</b></p>
 <div id="treescene">
 <svg id="santa-behind" viewBox="0 0 200 220" aria-hidden="true">
@@ -161,44 +159,37 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 </svg>
 <svg id="xtree" viewBox="0 0 300 360" role="img" aria-label="Decorated Christmas tree with gifts"><ellipse cx="150" cy="340" rx="140" ry="14" fill="#fff" opacity=".85"/><rect x="135" y="285" width="30" height="45" fill="#6b4022"/><polygon points="150,150 270,300 30,300" fill="#12503a" stroke="#12503a" stroke-width="12" stroke-linejoin="round"/><polygon points="150,100 245,230 55,230" fill="#176246" stroke="#176246" stroke-width="12" stroke-linejoin="round"/><polygon points="150,45 218,160 82,160" fill="#1d7553" stroke="#1d7553" stroke-width="12" stroke-linejoin="round"/><path d="M100 135Q150 165 195 125" fill="none" stroke="#ffd35c" stroke-width="4" stroke-linecap="round"/><path d="M78 205Q150 250 218 190" fill="none" stroke="#ffd35c" stroke-width="4" stroke-linecap="round"/><path d="M55 275Q155 320 238 262" fill="none" stroke="#ffd35c" stroke-width="4" stroke-linecap="round"/><circle class="spark" cx="150" cy="85" r="7" fill="#e8475c" style="animation-delay:-0.65s;animation-duration:1.4s"/><circle class="spark" cx="125" cy="118" r="7" fill="#ffd35c" style="animation-delay:-0.30s;animation-duration:1.4s"/><circle class="spark" cx="172" cy="112" r="7" fill="#6ec6ff" style="animation-delay:-1.30s;animation-duration:1.4s"/><circle class="spark" cx="110" cy="148" r="7" fill="#fff" style="animation-delay:-0.14s;animation-duration:1.4s"/><circle class="spark" cx="150" cy="178" r="7" fill="#e8475c" style="animation-delay:-1.07s;animation-duration:1.4s"/><circle class="spark" cx="188" cy="155" r="7" fill="#ffd35c" style="animation-delay:-0.73s;animation-duration:1.4s"/><circle class="spark" cx="100" cy="195" r="7" fill="#6ec6ff" style="animation-delay:-0.12s;animation-duration:1.4s"/><circle class="spark" cx="130" cy="215" r="7" fill="#fff" style="animation-delay:-1.01s;animation-duration:1.4s"/><circle class="spark" cx="178" cy="212" r="7" fill="#e8475c" style="animation-delay:-0.07s;animation-duration:1.4s"/><circle class="spark" cx="205" cy="222" r="7" fill="#ffd35c" style="animation-delay:-0.87s;animation-duration:1.4s"/><circle class="spark" cx="75" cy="265" r="7" fill="#6ec6ff" style="animation-delay:-0.14s;animation-duration:1.4s"/><circle class="spark" cx="118" cy="255" r="7" fill="#fff" style="animation-delay:-0.18s;animation-duration:1.4s"/><circle class="spark" cx="160" cy="278" r="7" fill="#e8475c" style="animation-delay:-0.85s;animation-duration:1.4s"/><circle class="spark" cx="198" cy="252" r="7" fill="#ffd35c" style="animation-delay:-1.65s;animation-duration:1.4s"/><circle class="spark" cx="232" cy="288" r="7" fill="#6ec6ff" style="animation-delay:-0.25s;animation-duration:1.4s"/><circle class="spark" cx="65" cy="293" r="7" fill="#fff" style="animation-delay:-0.45s;animation-duration:1.4s"/><circle class="spark" cx="110" cy="292" r="7" fill="#e8475c" style="animation-delay:-1.25s;animation-duration:1.4s"/><path class="star" d="M150 10L158 31L181 32L163 46L169 68L150 55L131 68L137 46L119 32L142 31Z" fill="#ffd35c"/><rect x="42" y="296" width="52" height="40" rx="3" fill="#b3203a"/><path d="M68.0 296V336M42 308H94" stroke="#ffd35c" stroke-width="5"/><path d="M68.0 296q-18-18-3-13zq18-18 3-13z" fill="#ffd35c" stroke="#ffd35c" stroke-width="3"/><rect x="92" y="312" width="36" height="28" rx="3" fill="#2f6fb0"/><path d="M110.0 312V340M92 324H128" stroke="#fff" stroke-width="5"/><path d="M110.0 312q-18-18-3-13zq18-18 3-13z" fill="#fff" stroke="#fff" stroke-width="3"/><rect x="182" y="306" width="44" height="34" rx="3" fill="#e0a021"/><path d="M204.0 306V340M182 318H226" stroke="#b3203a" stroke-width="5"/><path d="M204.0 306q-18-18-3-13zq18-18 3-13z" fill="#b3203a" stroke="#b3203a" stroke-width="3"/><rect x="228" y="292" width="38" height="46" rx="3" fill="#7a3f9d"/><path d="M247.0 292V338M228 304H266" stroke="#ffd35c" stroke-width="5"/><path d="M247.0 292q-18-18-3-13zq18-18 3-13z" fill="#ffd35c" stroke="#ffd35c" stroke-width="3"/></svg>
 </div>
-<form id="form" novalidate>
-  <input id="mail" type="email" placeholder="abc.rvic@rvei.edu.in" aria-label="Your email ID" autocomplete="email">
-  <button>Find</button>
-</form>
-<section id="tag" aria-live="polite">
-  <div id="msg">Your result will appear here.</div>
-  <div id="who" hidden></div>
-  <div id="otpwrap" hidden>
-    <label for="otp">Enter the 6-digit code sent to your RVIC mail</label>
-    <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
-    <button id="otpbtn" type="button">Verify</button>
-  </div>
-  <button class="go" id="btn" hidden></button>
-</section>
+<form id="form" novalidate><input id="mail" type="email" placeholder="abc.rvic@rvei.edu.in" aria-label="Your email ID" autocomplete="email"><button>Find</button></form>
+<section id="tag" aria-live="polite"><div id="msg">Your result will appear here.</div><div id="who" hidden></div><button class="go" id="btn" hidden></button></section>
 <figure id="quote"><blockquote id="qt">“I will honour Christmas in my heart, and try to keep it all the year.”</blockquote><figcaption id="qa">Charles Dickens, A Christmas Carol</figcaption></figure>
 </main>
 
 <script>
-/* ---------------- PLAYERS (keep your roster) ---------------- */
+// Edit the players here: "email": "name". Use lowercase emails.
 const PLAYERS={
+  // "sunilkumarak.rvic@rvei.edu.in":"Sunil Kumara K",
   "varunamuttigi.rvic@rvei.edu.in":"Varuna Muttigi",
   "dishabr.rvic@rvei.edu.in":"Disha B R",
   "rahul_ps.rvic@rvei.edu.in":"Rahul",
   "prashantvagyanavar.rvic@rvei.edu.in":"Prashant Vagyanavar",
   "shashanks.rvic@rvei.edu.in":"Shashank S",
   "chaitanyakumarr.rvic@rvei.edu.in":"Rajiv Chaitanya Kumar",
+  // "kurapatiishasree.rvic@rvei.edu.in":"Kurapati Isha Sree",
   "ramyak.rvic@rvei.edu.in":"Ramya K",
+  // "chandinisg.rvic@rvei.edu.in":"Chandini S Gowda",
   "srideviks.rvic@rvei.edu.in":"Sridevi K S",
   "bharathp.rvic@rvei.edu.in":"Bharath P",
   "anuradhav.rvic@rvei.edu.in":"Anuradha V",
   "mahimanshah.rvic@rvei.edu.in":"Mahima N Shah",
   "arvindk.rvic@rvei.edu.in":"Arvind K",
   "vinaynayak.rvic@rvei.edu.in":"Vinay Nayak",
+  // "sagarlokapur.rvic@rvei.edu.in":"Sagar Lokapur",
   "geethapv.rvic@rvei.edu.in":"Geetha P V",
   "keerthism.rvic@rvei.edu.in":"Keerthi Sai Maddirala",
   "vinay.rvic@rvei.edu.in":"Vinay",
   "chaitra.rvic@rvei.edu.in":"Chaitra Chandrashekar",
   "kiranr.rvic@rvei.edu.in":"R Kiran",
+  // "bibiayeshan.rvic@rvei.edu.in":"Bibi Ayesha Noushin",
   "meghanasm.rvic@rvei.edu.in":"Meghana S M",
   "nagabushnamr.rvic@rvei.edu.in":"Nagabushnam R",
   "nischithaas.rvic@rvei.edu.in":"Nischitha A S",
@@ -207,6 +198,7 @@ const PLAYERS={
   "ishwaryan.rvic@rvei.edu.in":"Ishwarya N",
   "sindhus.rvic@rvei.edu.in":"Sindhu S",
   "devikacu.rvic@rvei.edu.in":"Devika C U",
+  // "adithyaa.rvic@rvei.edu.in":"Aditya Madhav Amblekar",
   "varshabh.rvic@rvei.edu.in":"Varsha B H",
   "praveenmv.rvic@rvei.edu.in":"Praveen M V",
   "poorniman.rvic@rvei.edu.in":"Poornima N",
@@ -215,6 +207,7 @@ const PLAYERS={
   "nehama.rvic@rvei.edu.in":"Neha MA",
   "varaprasadm.rvic@rvei.edu.in":"Mukkavilli Durga Vara Prasad",
   "prajwalsg.rvic@rvei.edu.in":"Prajwal S G",
+  // "sandeshsb.rvic@rvei.edu.in":"Sandesh S Bhat",
   "rangalakshmi.rvic@rvei.edu.in":"Rangalakshmi BA",
   "prateekirappak.rvic@rvei.edu.in":"Prateek Irappa Komar",
   "dhanalakshmig.rvic@rvei.edu.in":"Dhanalakshmi G",
@@ -233,7 +226,6 @@ const PLAYERS={
   "vinutanm.rvic@rvei.edu.in":"Vinutha N M",
   "naveenkumarhn.rvic@rvei.edu.in":"Naveen Kumar H N"
 };
-
 const NAMES=[...new Set(Object.values(PLAYERS))], SEED=20261203;
 let s=SEED;
 const rand=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
@@ -242,8 +234,9 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 
 const $=id=>document.getElementById(id);
 
-/* ---------------- Countdown ---------------- */
+// Last-10-seconds countdown (runs on its own, even if no email is typed)
 const START=new Date("2026-12-07T15:30:00+05:30").getTime(), CD_SECONDS=10;
+
 (function(){
   const box=$("cd"), lab=$("cdl"), num=$("cdn");
   function tick(){
@@ -263,18 +256,16 @@ const START=new Date("2026-12-07T15:30:00+05:30").getTime(), CD_SECONDS=10;
   }
   tick(); setInterval(tick,200);
 })();
+let me, receiverOfMe, revealed=false;
 
-/* ---------------- Backend URL ---------------- */
-const LOG_URL="https://script.google.com/macros/s/AKfycbwth8FsDO6O32c0TV4vR9EBJZOV8kjMfjyK3Ptv-yOXEqAon9DUdmfsVGBOsdbRkqVfCA/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycbyxoWkPaaeRnv86WcH6ZgRL-eC6QJ6B49hLFX7YWi47iXPs_deeTktyu4pvNB5lpFFDEQ/exec";
 
-/* ---------------- Helpers ---------------- */
-let me, receiverOfMe, revealed=false, pendingAlready=null;
-
-function setMsg(m){ $("msg").textContent = m; }
-function clearWho(){ $("who").textContent=""; $("who").hidden=true; }
-function hideOtpBox(){ $("otpwrap").hidden = true; $("otp").value=""; }
-function showOtpBox(){ $("otpwrap").hidden = false; $("otp").focus(); }
-
+function showClosed(message){
+  $("msg").textContent = message;
+  $("who").textContent = ""; $("who").hidden = true;
+  $("btn").hidden = true;
+  revealed = false;
+}
 function block(name, receiver){
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
   $("who").textContent = receiver;
@@ -288,110 +279,63 @@ function offerReveal(){
   $("btn").hidden = false; $("btn").textContent = "Reveal my person";
 }
 
-/* ---------------- Email submit -> request OTP ---------------- */
 $("form").onsubmit = async e => {
   e.preventDefault();
   const key = $("mail").value.trim().toLowerCase();
-  revealed = false; receiverOfMe = null; pendingAlready = null;
-  hideOtpBox(); clearWho(); $("btn").hidden = true;
+  revealed = false; receiverOfMe = null;
 
   if (!Object.hasOwn(PLAYERS, key)) {
-    setMsg("That email isn't on the player list. Check the spelling or ask the organiser.");
+    showClosed("That email isn't on the player list. Check the spelling or ask the organiser.");
     return;
   }
   me = PLAYERS[key];
 
+  // Submitted inside the countdown: wait for the start time, then continue automatically
   if (START - Date.now() > 0 && START - Date.now() <= CD_SECONDS * 1000) {
-    setMsg("Get ready… the draw opens in a moment.");
+    showClosed("Get ready… the draw opens in a moment.");
     await new Promise(r => setTimeout(r, START - Date.now() + 1500));
   }
 
-  setMsg("Checking…");
+  showClosed("Checking…");
   try {
-    const s = await (await fetch(LOG_URL + "?action=status&giver=" + encodeURIComponent(me))).json();
-    if (s.closed) { setMsg(s.message); return; }
-    pendingAlready = s.revealed ? s.receiver : null;
-
-    setMsg("Sending a verification code to your RVIC mail…");
-    const o = await (await fetch(LOG_URL + "?action=requestOtp&giver=" + encodeURIComponent(me))).json();
-    if (!o.ok) {
-      setMsg(o.closed ? o.message :
-             o.error === "no-email-on-file" ? "No email on file for you. Contact the organiser." :
-             "Could not send the code. Try again.");
-      return;
-    }
-    setMsg("Enter the 6-digit code sent to your RVIC mail.");
-    showOtpBox();
-  } catch(_) {
-    setMsg("Could not check the draw. Please check your connection and try again.");
+    const r = await fetch(LOG_URL + "?giver=" + encodeURIComponent(me));
+    const data = await r.json();
+    if (data.closed) { showClosed(data.message); return; }
+    if (data.revealed) { block(me, data.receiver); return; }
+  } catch (_) {
+    showClosed("Could not check the draw. Please check your connection and try again.");
+    return;
   }
+
+  receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
+  offerReveal();
 };
 
-/* ---------------- Verify OTP ---------------- */
-$("otpbtn").onclick = async () => {
-  const otp = $("otp").value.replace(/\D/g, "").slice(0, 6);
-  if (otp.length !== 6) { setMsg("Enter the 6-digit code."); return; }
-  if (!me) { setMsg("Submit your email first."); return; }
-
-  setMsg("Verifying…");
-  $("otpbtn").disabled = true;
-  try {
-    const body = new URLSearchParams({ action:"verifyOtp", giver: me, otp });
-    const r = await fetch(LOG_URL, { method:"POST", body });
-    const t = (await r.text()).trim();
-
-    if (t === "otp-ok") {
-      hideOtpBox();
-      if (pendingAlready) { block(me, pendingAlready); return; }
-      receiverOfMe = c[(c.indexOf(me) + 1) % c.length];
-      offerReveal();
-    } else if (t === "otp-wrong") {
-      setMsg("That code is incorrect. Try again.");
-    } else if (t === "otp-expired") {
-      setMsg("The code expired. Submit your email again to get a new one.");
-      hideOtpBox();
-    } else if (t.startsWith("closed:")) {
-      setMsg(t.slice("closed:".length));
-      hideOtpBox();
-    } else {
-      setMsg("Verification failed. Try again.");
-    }
-  } catch(_) {
-    setMsg("Network error during verification.");
-  } finally {
-    $("otpbtn").disabled = false;
-  }
-};
-
-/* ---------------- Reveal ---------------- */
 $("btn").onclick = async () => {
-  if (revealed) { revealed=false; offerReveal(); return; }
+  if (revealed) { revealed = false; offerReveal(); return; }
 
   $("msg").textContent = "Saving…";
   $("btn").disabled = true;
   try {
-    const body = new URLSearchParams({ action:"reveal", giver: me, receiver: receiverOfMe });
-    const t = (await (await fetch(LOG_URL, { method:"POST", body })).text()).trim();
+    const body = new URLSearchParams({ giver: me, receiver: receiverOfMe });
+    const r = await fetch(LOG_URL, { method: "POST", body });
+    const text = (await r.text()).trim();
 
-    if (t === "ok") {
+    if (text === "ok") {
       revealed = true;
       $("msg").textContent = me + ", you're buying a gift for";
       $("who").textContent = receiverOfMe;
       $("who").hidden = false;
       $("btn").textContent = "Hide";
-    } else if (t.startsWith("closed:")) {
-      setMsg(t.slice("closed:".length));
-      $("btn").hidden = true;
-    } else if (t.startsWith("already:")) {
-      block(me, t.slice("already:".length));
-    } else if (t === "unauthorized") {
-      setMsg("Session expired — submit your email again to get a new code.");
-      $("btn").hidden = true;
+    } else if (text.startsWith("closed:")) {
+      showClosed(text.slice("closed:".length));
+    } else if (text.startsWith("already:")) {
+      block(me, text.slice("already:".length));
     } else {
       $("msg").textContent = "Could not record your result. Please try again or contact the organiser.";
       $("btn").textContent = "Reveal my person";
     }
-  } catch(_) {
+  } catch (_) {
     $("msg").textContent = "Network error. Please check your connection and try again.";
     $("btn").textContent = "Reveal my person";
   } finally {
@@ -399,14 +343,13 @@ $("btn").onclick = async () => {
   }
 };
 
-/* ---------------- Reset on new email input ---------------- */
 $("mail").oninput = () => {
-  revealed = false; me = null; receiverOfMe = null; pendingAlready = null;
-  setMsg("Your result will appear here.");
-  clearWho(); $("btn").hidden = true; hideOtpBox();
+  revealed = false;
+  $("msg").textContent = "Your result will appear here.";
+  $("who").textContent = ""; $("who").hidden = true; $("btn").hidden = true;
 };
 
-/* ---------------- Rotating quotes ---------------- */
+// Rotating quotes
 const QUOTES=[
   ["I will honour Christmas in my heart, and try to keep it all the year.","Charles Dickens, A Christmas Carol"],
   ["The best gifts are wrapped in thought, not just in paper.","Season's wish"],
@@ -426,7 +369,7 @@ setInterval(()=>{
   },500);
 },6000);
 
-/* ---------------- Background pop-ups ---------------- */
+// Background pop-ups
 const ICONS=["🎁","⭐","🍬","🔔","🎄","❄️","🧦","⛄","🎅"];
 const spot=el=>{
   const side=Math.random()<.5;
@@ -441,7 +384,7 @@ for(let i=0;i<14;i++){
   $("deco").appendChild(el);
 }
 
-/* ---------------- Snow ---------------- */
+// Snow: falling crystal flakes + twinkling crystals on the snowy ground
 (function(){
   const NS="http://www.w3.org/2000/svg", r=(a,b)=>a+Math.random()*(b-a);
   const mk=(id)=>{const v=document.createElementNS(NS,"svg"),u=document.createElementNS(NS,"use");
@@ -475,7 +418,7 @@ for(let i=0;i<14;i++){
   }
 })();
 
-/* ---------------- Background scene (SVG forest) ---------------- */
+// Realistic moonlit snowy-forest background (rendered, not a photo)
 (function(){
   let seed=77; const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646}, r=(a,b)=>a+R()*(b-a);
   const f=v=>v.toFixed(1);
