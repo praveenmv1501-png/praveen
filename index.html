@@ -169,7 +169,7 @@ main{padding-top:clamp(100px,15vw,170px)!important;padding-bottom:180px!importan
 const PLAYERS={
   // "sunilkumarak.rvic@rvei.edu.in":"Sunil Kumara K",
   "varunamuttigi.rvic@rvei.edu.in":"Varuna Muttigi",
-    "anuradhav.rvic@rvei.edu.in":"Anuradha V",
+  "anuradhav.rvic@rvei.edu.in":"Anuradha V",
   "dishabr.rvic@rvei.edu.in":"Disha B R",
   "rahul_ps.rvic@rvei.edu.in":"Rahul",
   "agm.rvic@rvei.edu.in":"Prashant Vagyanavar",
@@ -238,6 +238,7 @@ const $=id=>document.getElementById(id);
 
 // Last-10-seconds countdown (runs on its own, even if no email is typed)
 const START=new Date("2026-12-07T15:30:00+05:30").getTime(), CD_SECONDS=10;
+const END=new Date("2026-12-10T15:45:00+05:30").getTime();
 (function(){
   const box=$("cd"), lab=$("cdl"), num=$("cdn");
   function tick(){
@@ -282,6 +283,12 @@ function offerReveal(){
 
 $("form").onsubmit = async e => {
   e.preventDefault();
+
+    if (Date.now() >= END) {
+    showClosed("The draw closed on 10.12.2026 at 3:45 PM.");
+    return;
+  }
+
   const key = $("mail").value.trim().toLowerCase();
   revealed = false; receiverOfMe = null;
 
