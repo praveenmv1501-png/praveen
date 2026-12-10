@@ -234,7 +234,7 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[c[i],c[j]]=[c[j]
 const $=id=>document.getElementById(id);
 
 // Last-10-seconds countdown (runs on its own, even if no email is typed)
-const START=new Date("2026-12-10T14:30:00+05:30").getTime(), CD_SECONDS=10;
+const START=new Date("2026-12-11T11:00:00+05:30").getTime(), CD_SECONDS=10;
 
 (function(){
   const box=$("cd"), lab=$("cdl"), num=$("cdn");
@@ -257,7 +257,7 @@ const START=new Date("2026-12-10T14:30:00+05:30").getTime(), CD_SECONDS=10;
 })();
 let me, empCode="", receiverOfMe, revealed=false;
 
-const LOG_URL="https://script.google.com/macros/s/AKfycbxywGojPT3IoyFjqxprPyZdVqm8R46WxMPcrL33sf1LwlGpXglZxYergnX_RCbZ8IfHBg/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycbyT9eb_yKqXB1S2YEiYkmiKpKeJan-nQLdlivrTjh3aXxlttteeeaobPFpJyVqTsqCY/exec";
 
 function showClosed(message){
   $("msg").textContent = message;
