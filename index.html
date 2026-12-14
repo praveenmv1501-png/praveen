@@ -257,7 +257,7 @@ const START=new Date("2026-12-11T15:50:00+05:30").getTime(), CD_SECONDS=10;
 })();
 let me, empCode="", receiverOfMe, revealed=false;
 
-const LOG_URL="https://script.google.com/macros/s/AKfycbx1DETwdMt1XtWq5Uu3cB7yLbo_3VW-vcAX7QYS3D0kpBDV6mvvJQvumpFpVIKpdDpOmg/exec";
+const LOG_URL="https://script.google.com/macros/s/AKfycbx1dCLlQFRIP4whATz2wGoJCbATchyOL9Pq8TLouPHCW9p4On1b8_Leg7FROTu1JuCGug/exec";
 
 function showClosed(message){
   $("msg").textContent = message;
@@ -267,7 +267,8 @@ function showClosed(message){
 }
 function block(name, receiver){
   $("msg").textContent = name + ", you have already revealed your Secret Santa. Contact the organiser if you forgot.";
-  $("who").textContent = receiver;
+  // $("who").textContent = receiver;
+  $("who").textContent = "";
   $("who").hidden = false;
   $("btn").hidden = true;
   revealed = false;
